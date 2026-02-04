@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="重要度と緊急度でタスクを管理する4象限TODOリスト">
+  <title>4象限TODOリスト</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="header">
+    <h1 class="header-title">4象限TODOリスト</h1>
+    <button class="btn btn-primary" id="newTaskBtn" aria-label="新規タスクを作成">
+      <span class="btn-icon">+</span> 新規タスク
+    </button>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="main-content">
+    <!-- 4象限グリッド -->
+    <div class="quadrant-grid">
+      <!-- 第1象限: 重要かつ緊急 -->
+      <div class="quadrant quadrant-1" data-quadrant="1">
+        <div class="quadrant-header">
+          <h2 class="quadrant-title">第1象限</h2>
+          <p class="quadrant-description">重要かつ緊急</p>
+        </div>
+        <div class="quadrant-content" id="quadrant-1">
+          <!-- タスクカードがここに追加される -->
+        </div>
+      </div>
+
+      <!-- 第2象限: 重要だが緊急でない -->
+      <div class="quadrant quadrant-2" data-quadrant="2">
+        <div class="quadrant-header">
+          <h2 class="quadrant-title">第2象限</h2>
+          <p class="quadrant-description">重要だが緊急でない</p>
+        </div>
+        <div class="quadrant-content" id="quadrant-2">
+          <!-- タスクカードがここに追加される -->
+        </div>
+      </div>
+
+      <!-- 第3象限: 重要でないが緊急 -->
+      <div class="quadrant quadrant-3" data-quadrant="3">
+        <div class="quadrant-header">
+          <h2 class="quadrant-title">第3象限</h2>
+          <p class="quadrant-description">重要でないが緊急</p>
+        </div>
+        <div class="quadrant-content" id="quadrant-3">
+          <!-- タスクカードがここに追加される -->
+        </div>
+      </div>
+
+      <!-- 第4象限: 重要でも緊急でもない -->
+      <div class="quadrant quadrant-4" data-quadrant="4">
+        <div class="quadrant-header">
+          <h2 class="quadrant-title">第4象限</h2>
+          <p class="quadrant-description">重要でも緊急でもない</p>
+        </div>
+        <div class="quadrant-content" id="quadrant-4">
+          <!-- タスクカードがここに追加される -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- タスク作成/編集モーダル -->
+  <div class="modal" id="taskModal" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">新規タスク作成</h2>
+        <button class="modal-close" id="modalCloseBtn" aria-label="モーダルを閉じる">&times;</button>
+      </div>
+      <form id="taskForm" class="task-form">
+        <div class="form-group">
+          <label for="taskTitle" class="form-label">タイトル <span class="required">*</span></label>
+          <input 
+            type="text" 
+            id="taskTitle" 
+            class="form-input" 
+            placeholder="タスクのタイトルを入力"
+            maxlength="200"
+            required
+            aria-required="true"
+          >
+          <span class="form-error" id="titleError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription" class="form-label">説明</label>
+          <textarea 
+            id="taskDescription" 
+            class="form-textarea" 
+            placeholder="タスクの詳細を入力（任意）"
+            rows="4"
+            maxlength="2000"
+          ></textarea>
+          <span class="form-error" id="descriptionError"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">象限 <span class="required">*</span></label>
+          <div class="quadrant-selector">
+            <label class="radio-label">
+              <input type="radio" name="quadrant" value="1" required>
+              <span class="radio-text">第1象限 (重要かつ緊急)</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="quadrant" value="2">
+              <span class="radio-text">第2象限 (重要だが緊急でない)</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="quadrant" value="3">
+              <span class="radio-text">第3象限 (重要でないが緊急)</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="quadrant" value="4">
+              <span class="radio-text">第4象限 (重要でも緊急でもない)</span>
+            </label>
+          </div>
+          <span class="form-error" id="quadrantError"></span>
+        </div>
+
+        <div class="form-group" id="completedGroup" style="display: none;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="taskCompleted">
+            <span class="checkbox-text">完了済み</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">
+            保存
+          </button>
+          <button type="button" class="btn btn-secondary" id="cancelTaskBtn">
+            キャンセル
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 削除確認モーダル -->
+  <div class="modal" id="deleteModal" role="dialog" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-overlay" id="deleteModalOverlay"></div>
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <h2 class="modal-title" id="deleteModalTitle">タスクの削除</h2>
+        <button class="modal-close" id="deleteModalCloseBtn" aria-label="モーダルを閉じる">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>以下のタスクを削除してもよろしいですか？</p>
+        <p class="task-title-preview" id="deleteTaskTitle"></p>
+        <p class="warning-text">この操作は取り消せません。</p>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-danger" id="confirmDeleteBtn">
+          削除
+        </button>
+        <button class="btn btn-secondary" id="cancelDeleteBtn">
+          キャンセル
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ローディングオーバーレイ -->
+  <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="spinner"></div>
+    <p class="loading-text">読み込み中...</p>
+  </div>
+
+  <!-- JavaScriptファイルの読み込み -->
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/dragdrop.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+/* ===========================================
+ * Eisenhower Matrix TODO - スタイルシート
+ * =========================================== */
+
+/* --- リセット & ベース --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background-color: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- ヘッダー --- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background-color: #1a1a2e;
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-header h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* --- 軸ラベル --- */
+.axis-labels {
+  position: relative;
+  padding: 4px 24px 0;
+}
+
+.axis-x-label {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555;
+  padding: 4px 0;
+}
+
+.axis-y-label {
+  display: none; /* モバイルでは非表示、PCでは左側に表示したいが簡略化 */
+}
+
+/* --- マトリクスグリッド --- */
+.matrix-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 24px 24px;
+  flex: 1;
+  min-height: 0;
+  /* ビューポートの高さからヘッダー分を引く */
+  height: calc(100vh - 100px);
+}
+
+/* --- 象限共通 --- */
+.quadrant {
+  border-radius: 8px;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.quadrant-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.quadrant-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.quadrant-subtitle {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.quadrant-count {
+  margin-left: auto;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.task-list {
+  flex: 1;
+  min-height: 40px;
+}
+
+/* --- 象限カラー --- */
+.quadrant-1 {
+  background-color: #fee2e2;
+  border-left: 4px solid #ef4444;
+}
+.quadrant-1 .quadrant-header h2 { color: #b91c1c; }
+
+.quadrant-2 {
+  background-color: #dbeafe;
+  border-left: 4px solid #3b82f6;
+}
+.quadrant-2 .quadrant-header h2 { color: #1d4ed8; }
+
+.quadrant-3 {
+  background-color: #fef9c3;
+  border-left: 4px solid #eab308;
+}
+.quadrant-3 .quadrant-header h2 { color: #a16207; }
+
+.quadrant-4 {
+  background-color: #f3f4f6;
+  border-left: 4px solid #9ca3af;
+}
+.quadrant-4 .quadrant-header h2 { color: #4b5563; }
+
+/* --- ドラッグ&ドロップ --- */
+.quadrant.drag-over {
+  outline: 2px dashed #3b82f6;
+  outline-offset: -2px;
+  background-color: rgba(59, 130, 246, 0.08);
+}
+
+/* --- タスクカード --- */
+.task-card {
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: grab;
+  transition: box-shadow 0.2s, opacity 0.2s, transform 0.15s;
+  user-select: none;
+}
+
+.task-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.task-card.dragging {
+  opacity: 0.4;
+  transform: rotate(2deg);
+}
+
+.task-card.completed .task-title {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.task-card.completed .task-description {
+  opacity: 0.4;
+}
+
+.task-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.task-complete-cb {
+  margin-top: 3px;
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.task-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex: 1;
+  word-break: break-word;
+}
+
+.task-description {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 4px;
+  margin-left: 24px;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.task-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.task-card:hover .task-card-actions {
+  opacity: 1;
+}
+
+/* --- ボタン共通 --- */
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.btn-primary {
+  background-color: #3b82f6;
+  color: #fff;
+}
+
+.btn-secondary {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.btn-danger {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: #6b7280;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-icon:hover {
+  background-color: #f3f4f6;
+  color: #1f2937;
+}
+
+.btn-icon.btn-delete:hover {
+  background-color: #fef2f2;
+  color: #ef4444;
+}
+
+/* --- モーダル --- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  animation: modal-appear 0.2s ease-out;
+}
+
+.modal-content.modal-small {
+  max-width: 360px;
+}
+
+@keyframes modal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-content h2 {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+}
+
+.modal-content p {
+  font-size: 0.9rem;
+  color: #4b5563;
+  margin-bottom: 16px;
+}
+
+/* --- フォーム --- */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #374151;
+}
+
+.form-group input[type="text"],
+.form-group textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+
+.form-group input[type="text"]:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-row {
+  display: flex;
+  gap: 24px;
+}
+
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 500 !important;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.required {
+  color: #ef4444;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* --- トースト通知 --- */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: toast-in 0.3s ease-out;
+  max-width: 320px;
+}
+
+.toast.success { background-color: #22c55e; }
+.toast.error   { background-color: #ef4444; }
+.toast.info    { background-color: #3b82f6; }
+
+.toast.fade-out {
+  animation: toast-out 0.3s ease-in forwards;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(20px); }
+}
+
+/* --- レスポンシブ対応 --- */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 10px 16px;
+  }
+
+  .app-header h1 {
+    font-size: 1.1rem;
+  }
+
+  .axis-labels {
+    padding: 4px 16px 0;
+  }
+
+  .matrix-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+    padding: 8px 16px 16px;
+    gap: 8px;
+  }
+
+  .quadrant {
+    min-height: 150px;
+  }
+}
+
+/* --- 空状態 --- */
+.empty-message {
+  text-align: center;
+  padding: 16px;
+  font-size: 0.8rem;
+  color: #9ca3af;
+  font-style: italic;
+}

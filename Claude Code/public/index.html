@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eisenhower Matrix TODO</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>Eisenhower Matrix</h1>
+    <button id="btn-new-task" class="btn btn-primary">+ タスク追加</button>
+  </header>
+
+  <!-- 軸ラベル -->
+  <div class="axis-labels">
+    <div class="axis-y-label">
+      <span class="axis-important">重要</span>
+      <span class="axis-not-important">重要でない</span>
+    </div>
+    <div class="axis-x-label">
+      <span class="axis-urgent">緊急</span>
+      <span class="axis-not-urgent">緊急でない</span>
+    </div>
+  </div>
+
+  <main class="matrix-grid">
+    <!-- 第1象限: 重要 × 緊急 -->
+    <section class="quadrant quadrant-1" data-quadrant="1"
+             data-important="true" data-urgent="true">
+      <div class="quadrant-header">
+        <h2>すぐやる</h2>
+        <span class="quadrant-subtitle">重要 &amp; 緊急</span>
+        <span class="quadrant-count" id="count-1">0</span>
+      </div>
+      <div class="task-list" id="task-list-1"></div>
+    </section>
+
+    <!-- 第2象限: 重要 × 緊急でない -->
+    <section class="quadrant quadrant-2" data-quadrant="2"
+             data-important="true" data-urgent="false">
+      <div class="quadrant-header">
+        <h2>計画する</h2>
+        <span class="quadrant-subtitle">重要 &amp; 緊急でない</span>
+        <span class="quadrant-count" id="count-2">0</span>
+      </div>
+      <div class="task-list" id="task-list-2"></div>
+    </section>
+
+    <!-- 第3象限: 重要でない × 緊急 -->
+    <section class="quadrant quadrant-3" data-quadrant="3"
+             data-important="false" data-urgent="true">
+      <div class="quadrant-header">
+        <h2>委任する</h2>
+        <span class="quadrant-subtitle">重要でない &amp; 緊急</span>
+        <span class="quadrant-count" id="count-3">0</span>
+      </div>
+      <div class="task-list" id="task-list-3"></div>
+    </section>
+
+    <!-- 第4象限: 重要でない × 緊急でない -->
+    <section class="quadrant quadrant-4" data-quadrant="4"
+             data-important="false" data-urgent="false">
+      <div class="quadrant-header">
+        <h2>排除する</h2>
+        <span class="quadrant-subtitle">重要でない &amp; 緊急でない</span>
+        <span class="quadrant-count" id="count-4">0</span>
+      </div>
+      <div class="task-list" id="task-list-4"></div>
+    </section>
+  </main>
+
+  <!-- タスク作成・編集モーダル -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h2 id="modal-title">タスク追加</h2>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+        <input type="hidden" id="task-rev">
+        <div class="form-group">
+          <label for="task-title-input">タイトル <span class="required">*</span></label>
+          <input type="text" id="task-title-input" required maxlength="200"
+                 placeholder="タスクのタイトルを入力">
+        </div>
+        <div class="form-group">
+          <label for="task-desc-input">説明</label>
+          <textarea id="task-desc-input" maxlength="2000" rows="3"
+                    placeholder="タスクの詳細を入力（任意）"></textarea>
+        </div>
+        <div class="form-group form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="task-important">
+            <span>重要</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="task-urgent">
+            <span>緊急</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="btn-cancel" class="btn btn-secondary">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 削除確認モーダル -->
+  <div id="delete-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-small">
+      <h2>タスクの削除</h2>
+      <p>このタスクを削除してよろしいですか？</p>
+      <div class="form-actions">
+        <button type="button" id="btn-delete-cancel" class="btn btn-secondary">キャンセル</button>
+        <button type="button" id="btn-delete-confirm" class="btn btn-danger">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通知トースト -->
+  <div id="toast-container"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/modal.js"></script>
+  <script src="/js/dragdrop.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

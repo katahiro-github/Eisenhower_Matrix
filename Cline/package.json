@@ -1,0 +1,30 @@
+{
+  "name": "eisenhower-todo-app",
+  "version": "1.0.0",
+  "description": "アイゼンハワーマトリックス（緊急度×重要度）でタスクを管理するTODOリストアプリケーション",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "keywords": [
+    "todo",
+    "eisenhower",
+    "matrix",
+    "task-management",
+    "cloudant",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@ibm-cloud/cloudant": "^0.9.1",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
+    "uuid": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}
